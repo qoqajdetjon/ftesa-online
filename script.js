@@ -125,14 +125,30 @@ setInterval(updateCountdown, 1000);
 const form = document.getElementById("rsvp-form");
 const status = document.getElementById("form-status");
 
-// Konfirmimet ruhen në localStorage të shfletuesit; për t'i marrë nga të gjithë, lidhni me një backend ose shërbim formash.
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const submitButton = form.querySelector("button[type='submit']");
   const data = Object.fromEntries(new FormData(form).entries());
-  const list = JSON.parse(localStorage.getItem("rsvp") || "[]");
-  list.push({ ...data, createdAt: new Date().toISOString() });
-  localStorage.setItem("rsvp", JSON.stringify(list));
 
-  form.reset();
-  status.textContent = "Faleminderit! Konfirmimi u regjistrua.";
+  submitButton.disabled = true;
+  status.textContent = "Duke dërguar...";
+
+  try {
+    const res = await fetch("/api/rsvp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || "Gabim gjatë dërgimit.");
+
+    form.reset();
+    status.textContent = "Faleminderit! Konfirmimi u regjistrua.";
+  } catch (err) {
+    status.textContent = err instanceof TypeError
+      ? "Nuk u lidh me serverin. Provoni përsëri."
+      : err.message;
+  } finally {
+    submitButton.disabled = false;
+  }
 });

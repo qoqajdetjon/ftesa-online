@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Konfirmimet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      padding: 1rem;
+    }
+
+    .admin {
+      max-width: 960px;
+      margin: 1.5rem auto;
+    }
+
+    .admin h1 {
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: var(--coffee-dark);
+      text-align: center;
+      margin: 0 0 1.5rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      min-width: 180px;
+      padding: 1rem 1.5rem;
+      background: var(--paper);
+      border: 1px solid var(--gold-light);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: var(--coffee-dark);
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--caramel);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .toolbar .btn {
+      align-self: auto;
+      padding: 0.6rem 1.2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--paper);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(62, 42, 31, 0.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--cream);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--caramel);
+      font-weight: 400;
+    }
+
+    td.num {
+      text-align: center;
+    }
+
+    .empty {
+      padding: 2rem;
+      text-align: center;
+      color: var(--coffee);
+    }
+
+    .status {
+      text-align: center;
+      min-height: 1.5em;
+      color: var(--coffee);
+    }
+  </style>
+</head>
+<body>
+  <main class="admin">
+    <h1>Konfirmimet e ftesës</h1>
+
+    <div class="stats">
+      <div class="stat"><strong id="total-responses">0</strong><span>Konfirmime</span></div>
+      <div class="stat"><strong id="total-guests">0</strong><span>Persona gjithsej</span></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Kërko sipas emrit ose shënimit..." />
+      <button class="btn" id="refresh" type="button">Rifresko</button>
+      <button class="btn btn-outline" id="export" type="button">Shkarko CSV</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Emri</th>
+            <th class="num">Persona</th>
+            <th>Shënim</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
