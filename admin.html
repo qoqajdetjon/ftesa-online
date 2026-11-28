@@ -118,6 +118,22 @@
       min-height: 1.5em;
       color: var(--coffee);
     }
+
+    .btn-delete {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid #b03a2e;
+      border-radius: 6px;
+      background: transparent;
+      color: #b03a2e;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #b03a2e;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -146,6 +162,7 @@
             <th class="num">Persona</th>
             <th>Shënim</th>
             <th>Data</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>

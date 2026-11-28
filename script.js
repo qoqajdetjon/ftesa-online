@@ -74,50 +74,26 @@ function openInvitation() {
   wrap.style.setProperty("--rx", "0deg");
   wrap.style.setProperty("--ry", "0deg");
 
-  // 1) dridhja e zarfit
-  envelope.classList.add("is-shaking");
+  // 1) kapaku hapet dhe letra del jashtë menjëherë
+  envelope.classList.add("is-open");
 
-  // 2) kapaku hapet dhe letra del jashtë
-  setTimeout(() => {
-    envelope.classList.remove("is-shaking");
-    envelope.classList.add("is-open");
-  }, 600);
+  // 2) shpërthimi i shkëlqimit
+  burst();
 
-  // 3) shpërthimi i shkëlqimit
-  setTimeout(burst, 1800);
-
-  // 4) hyrja zmadhohet dhe zhduket, shfaqet faqja
+  // 3) hyrja zhduket, shfaqet faqja
   setTimeout(() => {
     intro.classList.add("is-leaving");
-  }, 2800);
+  }, 300);
 
   setTimeout(() => {
     intro.classList.add("is-open");
     site.classList.add("is-visible");
     document.body.classList.remove("is-locked");
-    revealOnScroll();
-  }, 3800);
+  }, 600);
 }
 
 envelope.addEventListener("click", openInvitation);
 openBtn.addEventListener("click", openInvitation);
-
-const revealElements = document.querySelectorAll(".reveal");
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.15 }
-);
-
-function revealOnScroll() {
-  revealElements.forEach((el) => observer.observe(el));
-}
 
 updateCountdown();
 setInterval(updateCountdown, 1000);

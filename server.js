@@ -38,12 +38,17 @@ const MAX_GUESTS = 500;
 let writeQueue = Promise.resolve();
 
 async function readRsvps() {
+  let list;
   try {
-    return JSON.parse(await fsp.readFile(DATA_FILE, "utf8"));
+    list = JSON.parse(await fsp.readFile(DATA_FILE, "utf8"));
   } catch (err) {
     if (err.code === "ENOENT") return [];
     throw err;
   }
+  // Rezervimet e vjetra nuk kanë id: e llogarisim nga data dhe emri, që të mund të fshihen
+  return list.map((r) =>
+    r.id ? r : { ...r, id: crypto.createHash("sha256").update(`${r.createdAt}|${r.name}`).digest("hex") }
+  );
 }
 
 class CapacityError extends Error {}
@@ -58,6 +63,18 @@ function addRsvp(entry) {
     list.push(entry);
     await fsp.mkdir(path.dirname(DATA_FILE), { recursive: true });
     await fsp.writeFile(DATA_FILE, JSON.stringify(list, null, 2));
+  });
+  writeQueue = job.catch(() => {});
+  return job;
+}
+
+function deleteRsvp(id) {
+  const job = writeQueue.then(async () => {
+    const list = await readRsvps();
+    const remaining = list.filter((r) => r.id !== id);
+    if (remaining.length === list.length) return false;
+    await fsp.writeFile(DATA_FILE, JSON.stringify(remaining, null, 2));
+    return true;
   });
   writeQueue = job.catch(() => {});
   return job;
@@ -95,7 +112,7 @@ function validateRsvp(input) {
   if (note.length > 500) {
     return { error: "Shënimi është shumë i gjatë (maksimumi 500 karaktere)." };
   }
-  return { value: { name, guests, note, createdAt: new Date().toISOString() } };
+  return { value: { id: crypto.randomUUID(), name, guests, note, createdAt: new Date().toISOString() } };
 }
 
 function isAuthorized(req) {
@@ -161,6 +178,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && pathname === "/api/rsvp") {
       if (!isAuthorized(req)) return requireAuth(res);
       return sendJson(res, 200, await readRsvps());
+    }
+
+    if (req.method === "DELETE" && pathname.startsWith("/api/rsvp/")) {
+      if (!isAuthorized(req)) return requireAuth(res);
+      const id = decodeURIComponent(pathname.slice("/api/rsvp/".length));
+      const deleted = await deleteRsvp(id);
+      if (!deleted) return sendJson(res, 404, { error: "Rezervimi nuk u gjet." });
+      return sendJson(res, 200, { ok: true });
     }
 
     if (req.method === "GET" && ADMIN_FILES[pathname]) {

@@ -35,7 +35,7 @@ function render() {
   if (rows.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 5;
+    td.colSpan = 6;
     td.className = "empty";
     td.textContent = allRsvps.length === 0 ? "Nuk ka konfirmime ende." : "Asnjë rezultat.";
     tr.appendChild(td);
@@ -58,9 +58,32 @@ function render() {
       if (index === 2) td.className = "num";
       tr.appendChild(td);
     });
+    const actionTd = document.createElement("td");
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "btn-delete";
+    deleteBtn.textContent = "Fshi";
+    deleteBtn.addEventListener("click", () => deleteRsvp(r));
+    actionTd.appendChild(deleteBtn);
+    tr.appendChild(actionTd);
     return tr;
   });
   rowsBody.replaceChildren(...trs);
+}
+
+async function deleteRsvp(rsvp) {
+  if (!confirm(`Të fshihet rezervimi i ${rsvp.name} (${rsvp.guests} persona)?`)) return;
+  try {
+    const res = await fetch(`/api/rsvp/${encodeURIComponent(rsvp.id)}`, {
+      method: "DELETE",
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Gabim ${res.status}`);
+    statusEl.textContent = "Rezervimi u fshi.";
+    await load();
+  } catch (err) {
+    statusEl.textContent = `Nuk u fshi rezervimi (${err.message}).`;
+  }
 }
 
 async function load() {
